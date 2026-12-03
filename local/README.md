@@ -988,7 +988,8 @@ that shell, an agent can run `amem approve`, `amem erase` or `amem declassify` a
 owner. That call is a call at the command line, so the agent approves its own request.
 
 `amem approvals [<id>] [--domain <domain>]` lists the approvals of one entry, or of a
-domain, as JSON, oldest first. Each has `id`, `domain`, `principal`, `action`, `target`,
+domain, oldest first. The JSON object has an `approvals` array. An empty result is
+`{"approvals":[]}`. Each approval has `id`, `domain`, `principal`, `action`, `target`,
 `version`, `scope`, `expires`, `at` and `in_force`. `in_force` says that the approval is
 before its expiry. Such an approval permits its action only on the version that it names.
 The list holds only the approvals of entries that the session can read. The receipt of an
@@ -1050,8 +1051,8 @@ withholds a copy, as it withholds each active entry that cites the erased entry.
 - `declassify` takes `id`, `target_label` and `justification`. It gives `proposed` with
   the sign-off task, or `declassified` with the id of the copy, its label, the citation
   and the approval.
-- `approvals` takes `id` and `domain`, each optional. It gives what `amem approvals`
-  gives, under the key `approvals`.
+- `approvals` takes `id` and `domain`, each optional. It returns the same JSON object as
+  `amem approvals`.
 - `approve` takes `task` and an optional `expires` (RFC 3339). It gives what
   `amem approve` gives.
 

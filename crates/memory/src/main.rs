@@ -5185,7 +5185,8 @@ async fn approval_cmd(m: &Memory, command: Command) -> Fallible {
     match command {
         Command::Approve { task, expires } => json(&m.sign_off(&task, expires).await?),
         Command::Approvals { id, domain } => {
-            json(&m.approvals(domain.as_deref(), id.as_deref()).await?)
+            let approvals = m.approvals(domain.as_deref(), id.as_deref()).await?;
+            json(&serde_json::json!({ "approvals": approvals }))
         }
         Command::Declassify { id, to, why } => json(&m.declassify(&id, to.into(), &why).await?),
         _ => unreachable!("routed by maintain"),

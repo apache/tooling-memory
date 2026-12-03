@@ -576,7 +576,11 @@ fn declassify_lands_a_copy_at_a_lower_label_and_approvals_lists_its_approval() {
     let other = id_of(&ok(&d.root, &["write"], Some("A note by mistake.\n")));
     ok(&d.root, &["erase", &other, "--reason", "mistaken"], None);
     let none = json(&ok(&d.root, &["approvals", &source], None));
-    assert_eq!(none, serde_json::json!([]), "a refused copy has none");
+    assert_eq!(
+        none,
+        serde_json::json!({"approvals": []}),
+        "a refused copy has none"
+    );
     let landed = json(&ok(&d.root, &copy_at("internal"), None));
     assert_eq!(landed["outcome"], "declassified", "{landed}");
     assert_eq!(landed["classification"], "internal");
@@ -589,7 +593,7 @@ fn declassify_lands_a_copy_at_a_lower_label_and_approvals_lists_its_approval() {
     assert!(text.contains(cites), "the copy cites {cites}: {text}");
     assert!(text.contains("The office moves on 3 March."), "{text}");
     let listed = json(&ok(&d.root, &["approvals", &source], None));
-    let listed = listed.as_array().unwrap();
+    let listed = listed["approvals"].as_array().unwrap();
     assert_eq!(listed.len(), 1, "{listed:?}");
     let expected = serde_json::json!({
         "id": landed["approval"]["id"], "domain": "dom-me",
@@ -601,7 +605,7 @@ fn declassify_lands_a_copy_at_a_lower_label_and_approvals_lists_its_approval() {
     assert_eq!(listed[0], expected);
     // with no entry named, the approvals of the domain, oldest first
     let all = json(&ok(&d.root, &["approvals", "--domain", "dom-me"], None));
-    let all: Vec<_> = all
+    let all: Vec<_> = all["approvals"]
         .as_array()
         .unwrap()
         .iter()
@@ -638,15 +642,19 @@ fn approve_gives_a_sign_off_task_the_expiry_that_the_command_names() {
     let err = fails(&d.root, &["approve", task, "--expires", past]);
     assert!(err.contains("permits nothing"), "{err}");
     let none = json(&ok(&d.root, &["approvals", &id], None));
-    assert_eq!(none, serde_json::json!([]), "nothing was approved");
+    assert_eq!(
+        none,
+        serde_json::json!({"approvals": []}),
+        "nothing was approved"
+    );
     let later = "2099-01-01T00:00:00Z";
     let approved = json(&ok(&d.root, &["approve", task, "--expires", later], None));
     assert_eq!(approved["outcome"], "approved", "{approved}");
     assert_eq!(approved["approval"]["expires"], later);
     assert_eq!(approved["approval"]["scope"], AGENT);
     let listed = json(&ok(&d.root, &["approvals", &id], None));
-    assert_eq!(listed[0]["expires"], later);
-    assert_eq!(listed[0]["in_force"], true);
+    assert_eq!(listed["approvals"][0]["expires"], later);
+    assert_eq!(listed["approvals"][0]["in_force"], true);
     // the requester runs the action again, and it runs under that approval
     let receipt = json(&as_agent(&d.root, "erase", &erase).unwrap());
     assert_eq!(receipt["id"], id.as_str());
@@ -2437,11 +2445,13 @@ fn serve_person_takes_no_author_and_approves_what_a_served_session_does_not() {
     let listed = serde_json::json!({ "id": id });
     let none = json(&as_served(&d.root, &["--person"], "approvals", &listed).unwrap());
     assert_eq!(none["approvals"], serde_json::json!([]));
+    assert_eq!(json(&ok(&d.root, &["approvals", &id], None)), none);
     let signed = json(&as_served(&d.root, &["--person"], "approve", &approve).unwrap());
     assert_eq!(signed["outcome"], "approved", "{signed}");
     assert_eq!(signed["approval"]["principal"], "human:test:me");
     let one = json(&as_served(&d.root, &["--person"], "approvals", &listed).unwrap());
     assert_eq!(one["approvals"][0]["in_force"], true, "{one}");
+    assert_eq!(json(&ok(&d.root, &["approvals", &id], None)), one);
     let receipt = json(&as_agent(&d.root, "erase", &erase).unwrap());
     assert_eq!(receipt["erased_by"], AGENT);
 }

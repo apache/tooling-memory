@@ -121,7 +121,7 @@ a approve "$(printf '%s' "$refusal" | task_in)" >/dev/null
 echo "  you approve the version that is there now, and the same call erases:"
 ask_erase | python3 "$here/scripts/demo/receipt.py"
 echo "  the approvals of $gone on the ledger:"
-a approvals "$gone" | approval_line d
+a approvals "$gone" | approval_line "d['approvals']"
 echo "  the decision log, one line for each time agent:a asked:"
 grep '"action":"erase"' "$root/state/decisions.jsonl" | grep "$gone" | tail -3 | python3 -c '
 import json, sys
