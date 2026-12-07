@@ -378,7 +378,7 @@ The historian also records, for each session, whether it has read content from a
 
 # 5. The Curator
 
-**Why.** Memory left alone rots. Facts go stale, duplicates multiply, summaries drift from what they summarise, and nobody can say any more why a decision was made. A collection needs keeping, and at fleet scale only agents can do it often enough. A model vendor runs a pass of the same kind offline, over session transcripts, and reports that it corrects notes a session wrote wrongly and finds, across sessions, gaps no single session can see [[141]](#ref-141). Whether a curated memory does better than retrieval over the raw entries is untested; the raw-only arm in [Does memory pay?](#does-memory-pay) is the test.
+**Why.** Memory left alone rots. Facts go stale, duplicates multiply, summaries drift from what they summarise, and nobody can say any more why a decision was made. A collection needs keeping, and at fleet scale only agents can do it often enough. A model vendor runs a pass of the same kind offline, over session transcripts, and reports that it corrects notes a session wrote wrongly and finds, across sessions, gaps no single session can see [[141]](#ref-141). Whether a curated memory does better than retrieval over the raw entries is untested for this design; the raw-only arm in [Does memory pay?](#does-memory-pay) is the test.
 
 Curators are a standing fleet of cheap-model agents. They:
 
