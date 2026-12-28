@@ -618,16 +618,21 @@ promotes what the system may rely on.
                │ launch / work (a claimed task)
                ▼
   ┌─ sandbox: harness, no network ───────┐
-  │ Claude Code, Codex, Gemini CLI, ...  │──MCP──▶ memory server ──▶ record/   entries, transcripts, contexts, tapes
-  └──────────────┬───────────────────────┘          │  policy:  ├──▶ index    SQLite FTS5, BM25
-                 │ model calls                      │  Rego     ├──▶ ledger   SQLite, or PostgreSQL
-                 ▼                                  │           └──▶ logs     the event log; reads, writes, decisions
-              egress ──▶ provider or gateway        │
-       metered, spend-limited, contexts recorded    └── curator: curation, auditor, canaries, drift
+  │ Claude Code, Codex, Gemini CLI, ...  │
+  └──────────────┬───────────────────────┘
+                 │ model calls and MCP
+                 ▼
+              egress ──MCP──▶ memory server ──▶ record/   entries, transcripts, contexts, tapes
+                 │             │  policy:  ├──▶ index    SQLite FTS5, BM25
+                 │ model calls │  Rego     ├──▶ ledger   SQLite, or PostgreSQL
+                 ▼             │           └──▶ logs     the event log; reads, writes, decisions
+        provider or gateway    │
+                               └── curator: curation, auditor, canaries, drift
+
+  egress: metered, spend-limited, contexts recorded
 ```
 
-The diagram shows the MCP arrow straight to the memory server. But MCP also goes through
-the egress, which is the one way out of the harness.
+The egress is the only way to carry the model calls and MCP out of the harness.
 
 Everything is under one root. The root is `~/memory` unless `--root` or `MEMORY_ROOT`
 names another. The process touches nothing outside the root:
